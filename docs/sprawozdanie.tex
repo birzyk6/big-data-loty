@@ -1,6 +1,6 @@
 \documentclass[12pt,a4paper]{article}
 \usepackage[margin=23mm,top=22mm,bottom=21mm]{geometry}
-\usepackage{fontspec}
+\usepackage{fontspec,tikz}
 \usepackage[polish]{babel}
 \usepackage{graphicx,booktabs,tabularx,xcolor,fancyhdr}
 \usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
@@ -141,6 +141,20 @@ punktualne niż w całej dekadzie, a odwołane loty nie mają czasu przylotu.
 
 \newpage
 \heading{Jak powstał wynik miesięczny?}
+Na dwóch sąsiednich fragmentach pliku za 2001 r. można prześledzić drogę
+od pojedynczych lotów do odsetka odwołań. W parach liczb na diagramie
+najpierw podajemy liczbę odwołań, a następnie liczbę zaplanowanych lotów.
+
+\begin{center}
+\input{figures/mapreduce-flow.tex}
+\end{center}
+\captionline{Rysunek 3. Przepływ danych w pełnym zadaniu Hadoop Streaming.
+Wyróżniono wrzesień 2001 r. Dla czytelności przy mapperach pokazano dwa klucze
+i dwa spośród siedmiu liczników. Łącznie 45 mapperów przekazało do reduktora
+155 rekordów częściowych dla 120 miesięcy.}
+
+\newpage
+\heading{Dane i wykonanie zadania}
 \subhead{Pliki źródłowe i słownik pól}
 Z API Harvard Dataverse pobraliśmy roczne archiwa CSV i porównaliśmy ich sumy
 MD5 z wartościami wydawcy. Dziesięć archiwów zajęło 831\,684\,064 bajty.
