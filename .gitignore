@@ -1,0 +1,9 @@
+.state/
+.venv/
+dane/
+__pycache__/
+.env*
+*.pem
+*.key
+*.webloc
+.DS_Store
