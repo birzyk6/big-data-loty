@@ -3,8 +3,8 @@ import csv
 import pytest
 from pydantic import ValidationError
 
-from flights.monthly_csv import read_results
-from flights.publication import FIELDS, parse_fields
+from flights.sources.bts import FIELDS, parse_fields
+from flights.sources.monthly_csv import read_results
 
 
 def test_bts_dictionary_uses_html_cells():

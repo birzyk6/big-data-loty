@@ -3,7 +3,7 @@
 import csv
 from pathlib import Path
 
-from .models import MonthlyResult
+from flights.models import MonthlyResult
 
 
 def read_results(path: Path) -> list[MonthlyResult]:

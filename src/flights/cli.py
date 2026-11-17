@@ -5,11 +5,12 @@ from pathlib import Path
 
 from pymongo.errors import PyMongoError
 
-from .analysis import summarize, write_results
-from .download import download_years
+from flights.services.analysis import summarize, write_results
+from flights.services.publication import publish_results
+from flights.sources.dataverse import download_years
+
 from .hadoop import Hadoop
 from .mongo import open_repository
-from .publication import publish_results
 
 
 def main() -> None:
@@ -54,7 +55,7 @@ def main() -> None:
                     parser.error("Each annual file may be specified only once.")
                 write_results(summarize(args.files))
             case "plot":
-                from .chart import draw_chart
+                from flights.services.chart import draw_chart
 
                 draw_chart(args.csv, args.png)
             case "publish":

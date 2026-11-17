@@ -30,7 +30,7 @@ uv run flights month local 2001-09
 docker compose stop
 ```
 
-Compose publishes port 27117 on loopback. A one-time container prepares the server certificate and exports the public CA to `.state/mongo-client/ca.pem`. The official MongoDB image runs `docker/mongo/init.js` on its first startup and creates the `loty` user with read/write access to the `loty` database. The data and server keys live in named volumes. Python verifies the TLS certificate and authenticates with the local password.
+Compose publishes port 27117 on loopback. A one-time container prepares the server certificate and exports the public CA to `.mongo-client/ca.pem`. The official MongoDB image runs `docker/mongo/init.js` on its first startup and creates the `loty` user with read/write access to the `loty` database. The data and server keys live in named volumes. Python verifies the TLS certificate and authenticates with the local password.
 
 ## Reproduce the analysis
 
@@ -57,8 +57,13 @@ For a short demonstration run `uv run flights download 1987`, then `uv run examp
 
 | Directory | Contents |
 | --- | --- |
-| `src/flights/` | Python API, typed models, MongoDB connector, data pipeline and optional CLI |
-| `src/flights/streaming/` | Standalone Python mapper and reducer |
+| `src/flights/models.py` | Pydantic data contracts and the repository protocol |
+| `src/flights/services/` | Analyze flights, publish results and draw charts |
+| `src/flights/sources/` | Dataverse downloader, CSV loader and BTS scraper |
+| `src/flights/mongo/` | TLS connection setup and MongoDB repository |
+| `src/flights/hadoop/` | HDFS lifecycle and Streaming job submission |
+| `src/flights/hadoop/streaming/` | CSV parser, partial-record format, monthly counters, mapper and reducer |
+| `src/flights/cli.py` | Command-line entrypoint |
 | `examples/` | Runnable Python demonstration |
 | `docker/mongo/` | Local certificates and first-run database user |
 | `tests/` | Statistical, parsing, validation and database tests |

@@ -7,11 +7,12 @@ from pathlib import Path
 
 import pytest
 
-from flights import publication
-from flights.chart import draw_chart
 from flights.hadoop import Hadoop
 from flights.mongo import open_repository
-from flights.monthly_csv import read_results
+from flights.services import publication
+from flights.services.chart import draw_chart
+from flights.sources import bts
+from flights.sources.monthly_csv import read_results
 
 
 @pytest.mark.e2e
@@ -38,7 +39,7 @@ def test_pipeline_with_real_services(tmp_path, monkeypatch, capsys):
     assert chart.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
     # Use local HTML so the real scraper runs without depending on BTS availability.
-    monkeypatch.setattr(publication, "SOURCE", (fixtures / "dictionary.html").as_uri())
+    monkeypatch.setattr(bts, "SOURCE", (fixtures / "dictionary.html").as_uri())
     with open_repository("local") as repository:
         publication.publish_results(repository, output)
         capsys.readouterr()

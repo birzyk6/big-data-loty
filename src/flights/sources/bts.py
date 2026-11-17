@@ -1,12 +1,10 @@
-"""Publish monthly results and definitions scraped from the BTS data dictionary."""
+"""Read official definitions from the BTS HTML dictionary."""
 
 import subprocess
-from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-from .models import FieldDefinition, FlightRepository
-from .monthly_csv import read_results
+from flights.models import FieldDefinition
 
 SOURCE = "https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ"
 FIELDS = {"ArrDelay", "ArrDel15", "Cancelled", "Diverted"}
@@ -31,13 +29,3 @@ def parse_fields(html: bytes) -> list[FieldDefinition]:
     if descriptions.keys() != FIELDS:
         raise ValueError("The BTS table is missing required definitions.")
     return list(descriptions.values())
-
-
-def publish_results(repo: FlightRepository, path: Path) -> None:
-    months = read_results(path)
-    fields = scrape_fields()
-    for name, counts in (
-        ("miesiace", repo.save_months(months)),
-        ("slownik_bts", repo.save_fields(fields)),
-    ):
-        print(f"{name}: inserted {counts.added}, matched {counts.matched}")

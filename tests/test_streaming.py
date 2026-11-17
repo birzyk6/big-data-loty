@@ -5,13 +5,11 @@ import csv
 import io
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
-from flights.analysis import summarize, write_results
+from flights.services.analysis import summarize, write_results
 
-JOBS = Path(__file__).resolve().parents[1] / "src/flights/streaming"
 HEADER = ["unused"] * 29
 for index, name in [
     (0, "Year"),
@@ -32,7 +30,7 @@ def flight(delay, cancelled="0", diverted="0", month="1"):
 
 def run_job(name, lines):
     return subprocess.run(
-        [sys.executable, JOBS / name],
+        [sys.executable, "-m", "flights.hadoop.streaming.worker", name],
         input="\n".join(lines) + "\n",
         capture_output=True,
         check=True,
@@ -49,8 +47,8 @@ def test_weighted_results_across_splits_and_missing_denominators(tmp_path, capsy
         flight("NA", diverted="1"),
         flight("NA", cancelled="1", month="2"),
     ]
-    partials = run_job("mapper.py", first) + run_job("mapper.py", second)
-    output = run_job("reducer.py", sorted(partials))
+    partials = run_job("map", first) + run_job("map", second)
+    output = run_job("reduce", sorted(partials))
     rows = list(csv.reader(output))
     assert rows == [
         ["2001", "1", "7", "1", "1", "4", "1", "2", "15.0", "50.0", "14.29"],
@@ -64,4 +62,4 @@ def test_weighted_results_across_splits_and_missing_denominators(tmp_path, capsy
 
 def test_bad_flag_stops_mapper():
     with pytest.raises(subprocess.CalledProcessError):
-        run_job("mapper.py", [flight("0", cancelled="2")])
+        run_job("map", [flight("0", cancelled="2")])

@@ -6,8 +6,8 @@ from pathlib import Path
 
 from flights.hadoop import Hadoop
 from flights.mongo import open_repository
-from flights.monthly_csv import read_results
-from flights.publication import publish_results
+from flights.services.publication import publish_results
+from flights.sources.monthly_csv import read_results
 
 
 def main() -> None:

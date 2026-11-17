@@ -7,13 +7,15 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import zipapp
 from pathlib import Path
 from uuid import uuid4
 from xml.etree import ElementTree
 
 from dotenv import dotenv_values
 
-from .models import MonthlyResult
+from flights.models import MonthlyResult
 
 # Preserve existing HDFS input files from the original project.
 INPUT_DIR = "/loty/dane"
@@ -130,29 +132,42 @@ class Hadoop:
         for archive in archives:
             inputs.extend(["-input", self._upload(archive)])
         (streaming_jar,) = (self.home / "share/hadoop/tools/lib").glob("hadoop-streaming-*.jar")
-        workers = Path(__file__).with_name("streaming")
         job = f"/flights/jobs/{uuid4().hex}"
-        subprocess.run(
-            [
-                self.home / "bin/hadoop",
-                "jar",
-                streaming_jar,
-                "-D",
-                "mapreduce.job.reduces=1",
-                "-files",
-                f"{workers}/mapper.py,{workers}/reducer.py",
-                *inputs,
-                "-output",
-                job,
-                "-mapper",
-                "python3 mapper.py",
-                "-reducer",
-                "python3 reducer.py",
-            ],
-            env=self.env,
-            check=True,
-            stdout=sys.stderr,
-        )
+        with tempfile.TemporaryDirectory(prefix="flights-job-") as directory:
+            archive_path = Path(directory) / "flight-workers.pyz"
+            zipapp.create_archive(
+                Path(__file__).parent,
+                archive_path,
+                main="streaming.worker:main",
+                filter=lambda path: (
+                    path.parts[0] == "streaming" and "__pycache__" not in path.parts
+                ),
+            )
+            # Hadoop stages its local cache links in the working directory.
+            run_dir = Path(directory) / "run"
+            run_dir.mkdir()
+            subprocess.run(
+                [
+                    self.home / "bin/hadoop",
+                    "jar",
+                    streaming_jar,
+                    "-D",
+                    "mapreduce.job.reduces=1",
+                    "-files",
+                    str(archive_path),
+                    *inputs,
+                    "-output",
+                    job,
+                    "-mapper",
+                    "python3 flight-workers.pyz map",
+                    "-reducer",
+                    "python3 flight-workers.pyz reduce",
+                ],
+                cwd=run_dir,
+                env=self.env,
+                check=True,
+                stdout=sys.stderr,
+            )
         rows = self._hdfs("dfs", "-cat", f"{job}/part-*").stdout.splitlines()
         header = ",".join(MonthlyResult.model_fields)
         output.write_text(header + "\n" + "".join(row.rstrip("\t") + "\n" for row in rows))

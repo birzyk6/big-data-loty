@@ -7,7 +7,7 @@ import matplotlib
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
-from .monthly_csv import read_results
+from flights.sources.monthly_csv import read_results
 
 matplotlib.use("Agg")
 

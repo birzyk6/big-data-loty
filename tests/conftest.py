@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from flights.models import MonthlyResult
-from flights.monthly_csv import read_results
+from flights.sources.monthly_csv import read_results
 
 
 @pytest.fixture

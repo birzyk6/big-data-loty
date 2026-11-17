@@ -5,7 +5,7 @@ services:
     entrypoint: ["/bin/sh", "/setup/certificates.sh"]
     volumes:
       - mongo-tls:/tls
-      - ./.state/mongo-client:/client
+      - ./.mongo-client:/client
       - ./docker/mongo/certificates.sh:/setup/certificates.sh:ro
   mongo:
     image: mongo:8.0.16
