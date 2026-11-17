@@ -42,7 +42,7 @@ uv run benchmark
 
 On first setup, install uv, curl, JDK 11 and Apache Hadoop 3.4.2 with Streaming. Set `JAVA_HOME` and `HADOOP_HOME` to the installation directories in your local `.env` or environment. Allow about 12 GB of disk space and internet access to Harvard Dataverse. uv installs the project and its Python dependencies automatically.
 
-The benchmark verifies or downloads the ten annual archives, starts HDFS as needed, runs MapReduce, checks all 120 months against the committed CSV and writes `.state/benchmark/monthly.csv` and `.state/benchmark/chart.png`. The reported time covers HDFS input preparation, the Streaming job and CSV export. Downloading, starting HDFS and drawing the chart are outside that interval. The benchmark stops the HDFS daemons it started.
+The benchmark verifies or downloads the ten annual archives, starts HDFS as needed, runs MapReduce, checks all 120 months against the committed CSV and writes `monthly.csv`, `chart.png` and `cancellation_outliers.png` to `.state/benchmark/`. The reported time covers HDFS input preparation, the Streaming job and CSV export. Downloading, starting HDFS and drawing the chart are outside that interval. The benchmark stops the HDFS daemons it started.
 
 To include publication in the same run, use `uv run benchmark --publish atlas` with `ATLAS_URI` configured, or `uv run benchmark --publish local` after starting Compose. The default run requires no database.
 

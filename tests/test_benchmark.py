@@ -36,6 +36,7 @@ def test_benchmark_verifies_results_before_replacing_outputs(tmp_path, monkeypat
     if matches:
         benchmark.run_benchmark()
         assert prior.read_bytes() == reference.read_bytes()
+        assert (output / "cancellation_outliers.png").read_bytes().startswith(b"\x89PNG")
         assert (output / "chart.png").read_bytes().startswith(b"\x89PNG")
     else:
         with pytest.raises(ValueError, match="differ"):

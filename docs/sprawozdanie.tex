@@ -96,6 +96,50 @@ kwadrans opóźnienia. Rok później, we wrześniu 2002 r., odsetek ten spadł d
 obu wskaźników przylotu w badanej dekadzie.
 
 \newpage
+\heading{Ile zmienia wyłączenie września 2001 r.?}
+Wrzesień 2001 r. wyróżniał się skalą odwołań. Aby ocenić, jak silnie ten jeden
+miesiąc wpływa na wynik dekady, porównaliśmy pełny zbiór z wariantem obejmującym
+pozostałe 119 miesięcy. Wyłączyliśmy cały miesiąc, zgodnie z jednostką analizy.
+Wynik dla 120 miesięcy pozostaje opisem rzeczywistego ruchu w badanym okresie.
+
+\subhead{Jak nietypowy był ten miesiąc?}
+Dla każdego wskaźnika wyznaczyliśmy kwartyle wśród 120 wartości miesięcznych
+metodą interpolacji liniowej. Za odstające uznaliśmy wartości oddalone od
+przedziału między pierwszym a trzecim kwartylem o więcej niż 1,5 jego szerokości
+(reguła Tukeya). Dla odwołań górna granica wyniosła 4,60\%. Przekroczyło ją
+sześć miesięcy. Wrzesień 2001 r. (20,24\%) wyraźnie wyprzedził drugi
+w kolejności wrzesień 1998 r. (7,41\%). Oba wrześniowe wskaźniki przylotów
+z 2001 r. mieściły się w granicach wyznaczonych dla swoich rozkładów.
+
+\begin{center}
+\includegraphics[width=0.93\linewidth]{../results/cancellation_outliers.png}
+\end{center}
+\captionline{Rysunek 2. Wszystkie miesiące powyżej górnej granicy dla odwołań,
+w kolejności malejącej. Linia przerywana oznacza granicę obliczoną dla pełnego zbioru.}
+
+\subhead{Wynik dekady z wrześniem 2001 r. i bez niego}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+\textbf{Wskaźnik} & \textbf{120 miesięcy} & \textbf{119 miesięcy} \\
+\midrule
+Udział odwołanych lotów & 2,31\% & 2,16\% \\
+Udział przylotów opóźnionych o co najmniej 15 min & 20,28\% & 20,32\% \\
+Średnie opóźnienie przylotu & 6,86 min & 6,89 min \\
+\bottomrule
+\end{tabularx}
+
+W obu wariantach podzieliliśmy sumy liczników przez odpowiednie liczby lotów.
+Po wyłączeniu września pozostało 57\,053\,164 zaplanowanych lotów oraz
+55\,699\,698 przylotów z pomiarem. Średnie wyliczyliśmy z minut zapisanych
+w rekordach lotów, przed zaokrągleniem wyników miesięcznych.
+
+Udział odwołań w całej dekadzie spadł o 0,15 punktu procentowego. W samym
+2001 r. różnica była większa: odwołano 3,87\% lotów w pełnym roku i 2,41\%
+w pozostałych jedenastu miesiącach. Obie miary opóźnień po wyłączeniu września
+lekko wzrosły. W tym miesiącu przyloty z pomiarem były przeciętnie bardziej
+punktualne niż w całej dekadzie, a odwołane loty nie mają czasu przylotu.
+
+\newpage
 \heading{Jak powstał wynik miesięczny?}
 \subhead{Pliki źródłowe i słownik pól}
 Z API Harvard Dataverse pobraliśmy roczne archiwa CSV i porównaliśmy ich sumy
@@ -155,7 +199,7 @@ uv run benchmark
 \end{verbatim}
 Program sprawdza archiwa, uruchamia HDFS w razie potrzeby, przelicza dziesięć roczników
 i porównuje wszystkie wiersze z referencyjnym CSV. Po zgodnym porównaniu
-zapisuje \field{monthly.csv} i \field{chart.png} w katalogu
+zapisuje \field{monthly.csv} oraz oba wykresy w katalogu
 \field{.state/benchmark/}. Podaje także czas przetwarzania w Hadoop.
 Wariant \field{uv run benchmark --publish atlas} dodatkowo publikuje
 wyniki w Atlas. Adres z danymi dostępowymi należy ustawić lokalnie w
