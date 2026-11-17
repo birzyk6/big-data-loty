@@ -6,7 +6,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import tempfile
 import zipapp
 from pathlib import Path
@@ -166,7 +165,6 @@ class Hadoop:
                 cwd=run_dir,
                 env=self.env,
                 check=True,
-                stdout=sys.stderr,
             )
         rows = self._hdfs("dfs", "-cat", f"{job}/part-*").stdout.splitlines()
         header = ",".join(MonthlyResult.model_fields)
