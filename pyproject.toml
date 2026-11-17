@@ -13,6 +13,7 @@ dependencies = [
 
 [project.scripts]
 flights = "flights.cli:main"
+benchmark = "flights.benchmark:main"
 
 [dependency-groups]
 dev = [

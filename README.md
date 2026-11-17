@@ -2,7 +2,7 @@
 
 Big Data project 1 at Cracow University of Technology, group GL02. Aleksander Homa and Bartosz Irzyk.
 
-[Report in Polish](docs/sprawozdanie.pdf) · [Consultation notes](docs/konsultacje.md) · [Monthly results](results/monthly_1995_2004.csv) · [Chart](results/punctuality.png)
+[Report in Polish (PDF)](docs/sprawozdanie.pdf) · [LaTeX source](docs/sprawozdanie.tex) · [Consultation notes](docs/konsultacje.md) · [Monthly results](results/monthly_1995_2004.csv) · [Chart](results/punctuality.png)
 
 ## Read a result from Python
 
@@ -34,20 +34,17 @@ Compose publishes port 27117 on loopback. A one-time container prepares the serv
 
 ## Reproduce the analysis
 
-Use Bash, uv, curl, bzip2, shasum, JDK 11 and Apache Hadoop 3.4.2 with Streaming. Allow about 12 GB of free disk space. MongoDB and an internet connection are needed for publication. Python and the prepared CSV are sufficient to redraw the chart.
+From the repository root, run the ten-year analysis with one command:
 
 ```bash
-export JAVA_HOME=/path/to/jdk-11
-export HADOOP_HOME=/path/to/hadoop-3.4.2
-uv sync --locked
-uv run flights hdfs start
-uv run flights download {1995..2004}
-uv run flights process data/{1995..2004}.csv.bz2 --output monthly.csv
-diff -u results/monthly_1995_2004.csv monthly.csv
-uv run flights plot monthly.csv chart.png
-uv run flights publish atlas monthly.csv
-uv run flights hdfs stop
+uv run benchmark
 ```
+
+On first setup, install uv, curl, JDK 11 and Apache Hadoop 3.4.2 with Streaming. Set `JAVA_HOME` and `HADOOP_HOME` to the installation directories in your local `.env` or environment. Allow about 12 GB of disk space and internet access to Harvard Dataverse. uv installs the project and its Python dependencies automatically.
+
+The benchmark verifies or downloads the ten annual archives, starts HDFS as needed, runs MapReduce, checks all 120 months against the committed CSV and writes `.state/benchmark/monthly.csv` and `.state/benchmark/chart.png`. The reported time covers HDFS input preparation, the Streaming job and CSV export. Downloading, starting HDFS and drawing the chart are outside that interval. The benchmark stops the HDFS daemons it started.
+
+To include publication in the same run, use `uv run benchmark --publish atlas` with `ATLAS_URI` configured, or `uv run benchmark --publish local` after starting Compose. The default run requires no database.
 
 The downloader checks the publisher's MD5 value for each archive. The import streams decompressed CSV into HDFS and identifies the file version by its archive hash. Each job has a separate output directory. Repeating publication updates the same monthly documents. The two MongoDB collections contain monthly results and four field definitions scraped from the US Bureau of Transportation Statistics.
 
@@ -94,3 +91,7 @@ For everyday local checks use `uv run pytest -m "not e2e"` and `uv run mypy src/
 The manual **Read from MongoDB Atlas** workflow reads September 2001 with the repository's `ATLAS_URI` Actions secret. When rotating credentials, update both the GitHub secret and your local configuration.
 
 [Data Expo 2009](https://doi.org/10.7910/DVN/HG7NV7) · [BTS dictionary](https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ) · [Apache Hadoop](https://hadoop.apache.org/docs/r3.4.2/hadoop-project-dist/hadoop-common/SingleCluster.html)
+
+## Build the report
+
+Run `tectonic docs/sprawozdanie.tex` from the repository root to rebuild the Polish PDF using the committed chart.

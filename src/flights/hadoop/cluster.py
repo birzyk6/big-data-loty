@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import tempfile
 import zipapp
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from uuid import uuid4
 from xml.etree import ElementTree
@@ -49,6 +51,18 @@ class Hadoop:
         )
 
     def start(self) -> None:
+        with ExitStack() as cleanup:
+            self._start(cleanup)
+            cleanup.pop_all()
+
+    @contextmanager
+    def running(self) -> Iterator[None]:
+        """Stop only the daemons started for this run, including on failure."""
+        with ExitStack() as cleanup:
+            self._start(cleanup)
+            yield
+
+    def _start(self, cleanup: ExitStack) -> None:
         for folder in (self.conf, self.root / "log", self.root / "pid"):
             folder.mkdir(parents=True, exist_ok=True)
         sites = {
@@ -85,6 +99,7 @@ class Hadoop:
             status = self._hdfs("--daemon", "status", daemon, check=False)
             if "is running as process" not in status.stdout:
                 self._hdfs("--daemon", "start", daemon)
+                cleanup.callback(self._hdfs, "--daemon", "stop", daemon)
         self._hdfs("dfsadmin", "-safemode", "wait")
         print(self._hdfs("dfsadmin", "-report").stdout)
 
