@@ -1,9 +1,14 @@
 .state/
 .venv/
-dane/
+data/
+.mypy_cache/
 __pycache__/
 .env*
 *.pem
 *.key
 *.webloc
 .DS_Store
+
+!.env.example
+.pytest_cache/
+.ruff_cache/

@@ -1,0 +1,33 @@
+name: big-data-flights
+services:
+  certificates:
+    image: mongo:8.0.16
+    entrypoint: ["/bin/sh", "/setup/certificates.sh"]
+    volumes:
+      - mongo-tls:/tls
+      - ./.state/mongo-client:/client
+      - ./docker/mongo/certificates.sh:/setup/certificates.sh:ro
+  mongo:
+    image: mongo:8.0.16
+    depends_on:
+      certificates:
+        condition: service_completed_successfully
+    environment:
+      MONGO_PASSWORD: ${MONGO_PASSWORD:?Set MONGO_PASSWORD in .env}
+    command: ["mongod", "--auth", "--bind_ip_all", "--tlsMode", "requireTLS",
+              "--tlsCertificateKeyFile", "/tls/server.pem", "--tlsCAFile", "/tls/ca.pem",
+              "--tlsAllowConnectionsWithoutCertificates"]
+    ports:
+      - "127.0.0.1:27117:27017"
+    volumes:
+      - mongo-data:/data/db
+      - mongo-tls:/tls:ro
+      - ./docker/mongo/init.js:/docker-entrypoint-initdb.d/01-user.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--tls", "--tlsCAFile", "/tls/ca.pem", "--host", "localhost", "--eval", "db.adminCommand({ping: 1})"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  mongo-data:
+  mongo-tls:

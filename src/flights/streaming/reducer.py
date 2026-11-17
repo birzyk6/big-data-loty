@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Scal sumy bloków dla miesiąca, a następnie oblicz wskaźniki."""
-from itertools import groupby
+"""Combine split totals for each month before calculating the indicators."""
+
 import sys
+from itertools import groupby
 
 
 def records():
@@ -17,5 +18,17 @@ for period, group in groupby(records(), key=lambda pair: pair[0]):
     late_pct = round(100 * late / arrived, 2) if arrived else ""
     cancel_pct = round(100 * cancelled / planned, 2)
     year, month = map(int, period.split("-"))
-    print(year, month, planned, cancelled, diverted, arrived, missing, late,
-          avg, late_pct, cancel_pct, sep=",")
+    print(
+        year,
+        month,
+        planned,
+        cancelled,
+        diverted,
+        arrived,
+        missing,
+        late,
+        avg,
+        late_pct,
+        cancel_pct,
+        sep=",",
+    )

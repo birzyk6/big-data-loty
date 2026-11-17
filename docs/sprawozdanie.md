@@ -42,10 +42,10 @@ Aplikacja sprawdza sumę kontrolną pobranego archiwum, schemat nagłówka, licz
 
 ## Od pobrania do zapisu wyników
 
-1. **Pobranie.** Program pobierz.py odczytuje katalog plików z API Harvard Dataverse i wybiera żądane roczniki. Pobiera archiwum do pliku tymczasowego i porównuje jego MD5 z wartością wydawcy. Dopiero zgodna suma pozwala zapisać plik docelowy.
-2. **HDFS.** Skrypt przetworz.sh rozpakowuje każdy rocznik strumieniowo do systemu HDFS. Nazwa docelowa zawiera skrót SHA-256 archiwum. Dzięki temu kolejne uruchomienie rozpoznaje wcześniej załadowaną wersję. Lokalne archiwa i bloki HDFS pełnią różne funkcje: pierwsze umożliwiają ponowienie importu, a drugie stanowią wejście obliczeń.
+1. **Pobranie.** Moduł download.py odczytuje katalog plików z API Harvard Dataverse i wybiera żądane roczniki. Pobiera archiwum do pliku tymczasowego i porównuje jego MD5 z wartością wydawcy. Dopiero zgodna suma pozwala zapisać plik docelowy.
+2. **HDFS.** Moduł hadoop.py rozpakowuje każdy rocznik strumieniowo do systemu HDFS. Nazwa docelowa zawiera skrót SHA-256 archiwum. Dzięki temu kolejne uruchomienie rozpoznaje wcześniej załadowaną wersję. Lokalne archiwa i bloki HDFS pełnią różne funkcje: pierwsze umożliwiają ponowienie importu, a drugie stanowią wejście obliczeń.
 3. **MapReduce.** Hadoop Streaming uruchamia mapper.py dla każdej części wejścia. Mapper gromadzi siedem liczników na miesiąc, w tym sumę minut, i przekazuje sumy częściowe. Hadoop grupuje je według klucza rok–miesiąc. Reducer sumuje liczniki i dopiero wtedy dzieli przez odpowiedni mianownik. Średnia z bloku o małej liczbie lotów nie uzyskuje przez to takiej samej wagi jak średnia z dużego bloku. Każde zadanie otrzymuje odrębny katalog wyjściowy.
-4. **Web scraping.** Skrypt publikuj.py pobiera stronę HTML Bureau of Transportation Statistics z opisami pól. Z wierszy tabeli odczytuje nazwę i definicję ArrDelay, ArrDel15, Cancelled i Diverted. Sprawdza obecność wszystkich czterech definicji. MongoDB przechowuje także adres strony, co pozwala sprawdzić pochodzenie opisu.
+4. **Web scraping.** Moduł publication.py pobiera stronę HTML Bureau of Transportation Statistics z opisami pól. Z wierszy tabeli odczytuje nazwę i definicję ArrDelay, ArrDel15, Cancelled i Diverted. Sprawdza obecność wszystkich czterech definicji. MongoDB przechowuje także adres strony, co pozwala sprawdzić pochodzenie opisu.
 5. **Publikacja.** Lokalny MongoDB Community i darmowy MongoDB Atlas M0 otrzymują te same dokumenty. Kolekcja miesiace ma klucz postaci 2001-09, a slownik_bts wykorzystuje nazwę pola. Operacja replace z opcją upsert zastępuje istniejący dokument przy kolejnym imporcie. Uwierzytelnienie i TLS są wymagane przy połączeniach aplikacji. Lokalnie aplikacja weryfikuje certyfikat własnego urzędu CA, a w Atlas korzysta z certyfikatu serwera chmurowego.
 
 ### Środowisko pomiarowe
@@ -54,7 +54,7 @@ Uruchomienie wykorzystuje jednowęzłowy HDFS z jednym NameNode i jednym DataNod
 
 ## Wyniki i interpretacja
 
-![Miesięczne wskaźniki dla lotów w latach 1995–2004](punktualnosc.png)
+![Miesięczne wskaźniki dla lotów w latach 1995–2004](../results/punctuality.png)
 
 **Grudzień 2000 r.** miał największy udział spóźnień (33,06%). Najwyższa średnia, 16,40 min, przypada jednak na czerwiec 2000 r. Pierwsza miara odpowiada na pytanie o częstość przekroczenia progu, druga zależy również od długości poszczególnych opóźnień.
 
@@ -64,21 +64,21 @@ Uruchomienie wykorzystuje jednowęzłowy HDFS z jednym NameNode i jednym DataNod
 
 ## Uruchomienie i demonstracja
 
-Po przygotowaniu środowiska opisanego w README uruchamia się lokalny HDFS i MongoDB. Polecenia poniżej odtwarzają główne obliczenia. Publikacja do Atlas wymaga ustawienia zmiennej ATLAS_URI dla aktywnego klastra.
+Po przygotowaniu środowiska opisanego w README uruchamia się lokalny HDFS oraz MongoDB poleceniem docker compose up -d --wait. Polecenia poniżej odtwarzają główne obliczenia. Publikacja do Atlas wymaga ustawienia ATLAS_URI w środowisku lub w pliku .env dla aktywnego klastra.
 
 ```
-python pobierz.py {1995..2004}
-./przetworz.sh dane/{1995..2004}.csv.bz2 > wynik.csv
-python publikuj.py local wynik.csv
-python publikuj.py atlas wynik.csv
-python wykres.py wynik.csv wykres.png
+uv run flights download {1995..2004}
+uv run flights process data/{1995..2004}.csv.bz2 --output wynik.csv
+uv run flights publish local wynik.csv
+uv run flights publish atlas wynik.csv
+uv run flights plot wynik.csv wykres.png
 ```
 
 W Atlas Data Explorer lub MongoDB Compass filtr **{"rok": 2001, "miesiac": 9}** w kolekcji miesiace zwraca rekord wykorzystany do interpretacji września 2001 r. Filtr **{"_id": "ArrDel15"}** w kolekcji slownik_bts pokazuje definicję progu wraz z adresem BTS. Repozytorium zawiera pełny CSV do porównania po ponownym uruchomieniu.
 
 ### Sprawdzenie powtarzalności
 
-Powtórne zadanie Hadoop odtworzyło ten sam CSV. Niezależny skrypt analiza.py odczytał wszystkie roczniki według nazw kolumn i odtworzył każdą wartość w 120 wierszach wynikowych. Z obu baz odczytano i sprawdzono wszystkie 120 dokumentów miesięcznych dla lat 1995–2004 oraz cztery definicje. Druga publikacja do każdego celu dopasowała 120 miesięcy i dodała zero nowych dokumentów. Osobny plik wyniki_1987.csv pokazuje krótszą próbę za październik–grudzień 1987 r. Próba nie wchodzi do podanych wyżej wyników dziesięcioletnich.
+Powtórne zadanie Hadoop odtworzyło ten sam CSV. Niezależny moduł analysis.py odczytał wszystkie roczniki według nazw kolumn i odtworzył każdą wartość w 120 wierszach wynikowych. Z obu baz odczytano i sprawdzono wszystkie 120 dokumentów miesięcznych dla lat 1995–2004 oraz cztery definicje. Druga publikacja do każdego celu dopasowała 120 miesięcy i dodała zero nowych dokumentów. Osobny plik monthly_1987.csv pokazuje krótszą próbę za październik–grudzień 1987 r. Próba nie wchodzi do podanych wyżej wyników dziesięcioletnich.
 
 ### Ograniczenia
 

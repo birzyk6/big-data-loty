@@ -1,4 +1,4 @@
-rok,miesiac,zaplanowane,odwolane,przekierowane,przyloty_z_pomiarem,brak_pomiaru,spoznione_15_min,srednie_opoznienie_min,spoznione_proc,odwolane_proc
+year,month,scheduled,cancelled,diverted,measured_arrivals,missing_delay,late_arrivals,mean_arrival_delay_minutes,late_pct,cancelled_pct
 1995,1,464933,14261,1348,449324,0,106076,8.92,23.61,3.07
 1995,2,418312,9954,754,407604,0,77518,6.12,19.02,2.38
 1995,3,461503,7352,739,453412,0,87450,6.2,19.29,1.59
