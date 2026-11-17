@@ -65,16 +65,26 @@ For a short demonstration run `uv run flights download 1987`, then `uv run examp
 | `results/` | Verified CSV files and chart |
 | `docs/` | Polish report and consultation notes |
 
-## Tests and GitHub Actions
+## Commit hooks and GitHub Actions
+
+Install the project's hook once per checkout:
 
 ```bash
-uv run --locked pytest
-uv run --locked mypy src/flights
-uv run --locked ruff check .
-uv run --locked ruff format --check .
+uv sync --locked
+uv run --locked pre-commit install
 ```
 
-CI runs these checks on Python 3.11 and 3.14 for pushes and pull requests. It starts a disposable MongoDB 8 service to verify replacement on repeat imports and separation of the two collections. Running this integration test locally requires a disposable server URI in `TEST_MONGO_URI`. It creates and removes a uniquely named test database.
+On commit, Ruff fixes lint findings and formats staged Python files. Review and stage any fixes before committing again. To run the same hooks over the whole repository, use `uv run --locked pre-commit run --all-files`.
+
+Pushes and pull requests run three jobs:
+
+| Job | Checks |
+| --- | --- |
+| Validate | Lockfile freshness, hook configuration, Ruff, mypy, Compose configuration, source distribution and wheel, CLI launch from the installed wheel |
+| Test | Unit tests and upserts against a disposable MongoDB service on Python 3.11 and 3.14 |
+| End-to-end | Eight real Data Expo records through HDFS and Hadoop Streaming, comparison with the Python reference, PNG generation, scraping a fixed HTML table, repeated TLS publication and readback in project Compose |
+
+For everyday local checks use `uv run pytest -m "not e2e"` and `uv run mypy src/flights`. The repository integration test uses `TEST_MONGO_URI` for a disposable server and creates a unique test database. The end-to-end test requires its own disposable project database and an active HDFS. Its explicit opt-in is `RUN_FLIGHTS_E2E=1`; it writes sample results for October and November 1987. CI provisions fresh services for each run.
 
 The manual **Read from MongoDB Atlas** workflow reads September 2001 with the repository's `ATLAS_URI` Actions secret. When rotating credentials, update both the GitHub secret and your local configuration.
 

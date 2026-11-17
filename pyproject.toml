@@ -17,6 +17,7 @@ flights = "flights.cli:main"
 [dependency-groups]
 dev = [
     "mypy>=1.16,<3",
+    "pre-commit>=4,<5",
     "pytest>=8,<10",
     "ruff>=0.9,<1",
 ]
@@ -27,6 +28,7 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["e2e: requires Hadoop and a disposable project MongoDB instance"]
 
 [tool.ruff]
 line-length = 100
