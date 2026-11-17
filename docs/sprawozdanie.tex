@@ -141,17 +141,17 @@ punktualne niż w całej dekadzie, a odwołane loty nie mają czasu przylotu.
 
 \newpage
 \heading{Jak powstał wynik miesięczny?}
-Na dwóch sąsiednich fragmentach pliku za 2001 r. można prześledzić drogę
-od pojedynczych lotów do odsetka odwołań. W parach liczb na diagramie
-najpierw podajemy liczbę odwołań, a następnie liczbę zaplanowanych lotów.
+Każdy mapper czyta osobny fragment pliku. Loty z tego samego miesiąca mogą
+więc trafić do kilku mapperów. Każdy z nich przekazuje sumy częściowe wraz
+z kluczem rok–miesiąc. Hadoop zbiera rekordy o wspólnym kluczu, dzięki czemu
+reduktor oblicza wskaźniki ze wszystkich lotów danego miesiąca.
 
 \begin{center}
 \input{figures/mapreduce-flow.tex}
 \end{center}
-\captionline{Rysunek 3. Przepływ danych w pełnym zadaniu Hadoop Streaming.
-Wyróżniono wrzesień 2001 r. Dla czytelności przy mapperach pokazano dwa klucze
-i dwa spośród siedmiu liczników. Łącznie 45 mapperów przekazało do reduktora
-155 rekordów częściowych dla 120 miesięcy.}
+\captionline{Rysunek 3. Od rocznych plików CSV do jednego wiersza na miesiąc.
+W analizie dziesięciu roczników 45 mapperów przekazało 155 rekordów częściowych,
+z których reduktor utworzył 120 wierszy wynikowych.}
 
 \newpage
 \heading{Dane i wykonanie zadania}

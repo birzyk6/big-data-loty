@@ -1,58 +1,54 @@
-% Two adjacent splits of 2001.csv. Each pair shows cancelled / scheduled.
 \begin{tikzpicture}[
   x=1cm, y=1cm,
   box/.style={draw=muted!50, fill=muted!4, rounded corners=2pt,
     align=center, inner xsep=6pt, inner ysep=6pt, font=\sffamily\small},
   stage/.style={box, draw=ink!65, fill=ink!5},
-  key/.style={box, draw=violet!75!black, fill=violet!6},
-  flow/.style={->, >=stealth, draw=muted, line width=0.8pt},
-  trace/.style={flow, draw=violet!75!black, line width=1.15pt}
+  flow/.style={->, >=stealth, draw=muted, line width=0.8pt}
 ]
-\node[box, text width=5.1cm] (source) at (0,0)
-  {\textbf{Harvard Dataverse}\\10 annual CSV archives};
-\node[stage, text width=6.5cm] (hdfs) at (7.4,0)
-  {\textbf{HDFS}\quad 45 input splits\\57,543,862 scheduled flights};
+\node[box, text width=5.8cm] (source) at (-3.65,0)
+  {\textbf{Harvard Dataverse}\\Annual flight records (CSV)};
+\node[box, text width=5.8cm] (hdfs) at (3.65,0)
+  {\textbf{HDFS input}\\Decompressed annual files};
 \draw[flow] (source) -- (hdfs);
 
-\node[stage, text width=5.1cm] (mapA) at (0,-2.65)
-  {\textbf{Mapper · split A}\\Parse and validate flights\\Tally by month\\[3pt]
-   \texttt{2001-08}\quad 7,659 / 368,042};
-\node[stage, text width=6.5cm] (mapB) at (7.4,-2.65)
-  {\textbf{Mapper · split B}\\Parse and validate flights\\Tally by month\\[3pt]
-   \texttt{2001-08}\quad 5,659 / 176,309\\
-   \textcolor{violet!75!black}{\texttt{2001-09}\quad 99,324 / 490,698}};
-\draw[flow] (hdfs.south) -- ++(0,-0.43) -| (mapA.north);
-\draw[flow] (hdfs.south) -- (mapB.north);
+\node[stage, text width=5.8cm] (first) at (-3.65,-2.05)
+  {\textbf{Map · first input split}\\Validate flights and tally by month};
+\node[stage, text width=5.8cm] (last) at (3.65,-2.05)
+  {\textbf{Map · last input split}\\Validate flights and tally by month};
+\node[font=\Large, text=muted] at (0,-2.05) {\ldots};
+\draw[flow] (hdfs.south) -- ++(0,-0.45) -| (first.north);
+\draw[flow] (hdfs.south) -- (last.north);
 
-\node[box, text width=5.1cm] (aug) at (0,-5.65)
-  {\textbf{Shuffle · \texttt{2001-08}}\\Two partial records};
-\node[key, text width=6.5cm] (sep) at (7.4,-5.65)
-  {\textbf{Shuffle · \texttt{2001-09}}\\One partial record};
-\draw[flow] (mapA.south) -- (aug.north);
-\draw[flow] (mapB.south west) -- (aug.north east);
-\draw[trace] (mapB.south) -- (sep.north);
+\node[stage, text width=9.3cm] (shuffle) at (0,-4.15)
+  {\textbf{Shuffle · group by year and month}\\
+   Bring together partial totals with the same \texttt{YYYY-MM} key};
+\draw[flow] (first.south) -- (first.south |- shuffle.north);
+\draw[flow] (last.south) -- (last.south |- shuffle.north);
 
-\node[stage, text width=12.9cm] (reduce) at (4.05,-7.8)
-  {\textbf{One reducer}\quad Sum the counters for each key, then calculate rates.\\[3pt]
-   \texttt{2001-08}\quad (7,659 + 5,659) / (368,042 + 176,309) = 2.45\%\\
-   \textcolor{violet!75!black}{\texttt{2001-09}\quad 99,324 / 490,698 = 20.24\%}};
-\draw[flow] (aug.south) -- (aug.south |- reduce.north);
-\draw[trace] (sep.south) -- (sep.south |- reduce.north);
+\node[stage, text width=9.3cm] (reduce) at (0,-6.35)
+  {\textbf{Reduce · combine totals for each month}\\
+   Calculate mean arrival delay, the share of late arrivals\\
+   and the share of cancelled flights};
+\draw[flow] (shuffle) -- (reduce);
 
-\node[stage, text width=5.6cm] (csv) at (4.05,-9.85)
-  {\textbf{Monthly CSV}\quad 120 rows};
+\node[box, text width=6.2cm] (csv) at (0,-8.35)
+  {\textbf{Monthly CSV}\quad One row per month};
 \draw[flow] (reduce) -- (csv);
-\node[box, text width=3.55cm] (plots) at (-0.4,-11.65)
+
+\node[box, text width=3.75cm] (charts) at (-4.9,-10.15)
   {\textbf{Report charts}};
-\node[stage, text width=3.45cm] (publish) at (5.1,-11.65)
-  {\textbf{Publish results}\\Optional upsert};
-\node[box, text width=3.05cm] (bts) at (9.8,-11.65)
-  {\textbf{BTS dictionary}\\4 field definitions};
-\draw[flow] (csv.south) -- ++(0,-0.4) -| (plots.north);
-\draw[flow] (csv.south) -- ++(0,-0.4) -| (publish.north);
+\node[box, text width=4cm] (publish) at (0.6,-10.15)
+  {\textbf{Optional publication}\\Store results and definitions};
+\node[box, text width=3.25cm] (bts) at (5.5,-10.15)
+  {\textbf{BTS dictionary}\\Field definitions};
+\draw[flow] (csv.south) -- ++(0,-0.36) -| (charts.north);
+\draw[flow] (csv.south) -- ++(0,-0.36) -| (publish.north);
 \draw[flow] (bts) -- (publish);
-\node[box, text width=3.7cm] (local) at (2.4,-13.45) {\textbf{MongoDB · local}};
-\node[box, text width=3.7cm] (atlas) at (7.8,-13.45) {\textbf{MongoDB Atlas}};
-\draw[flow] (publish.south) -- ++(0,-0.35) -| (local.north);
-\draw[flow] (publish.south) -- ++(0,-0.35) -| (atlas.north);
+
+\node[box, text width=3.8cm] (local) at (-2.15,-12)
+  {\textbf{Local MongoDB}};
+\node[box, text width=3.8cm] (atlas) at (3.35,-12)
+  {\textbf{MongoDB Atlas}};
+\draw[flow] (publish.south) -- ++(0,-0.33) -| (local.north);
+\draw[flow] (publish.south) -- ++(0,-0.33) -| (atlas.north);
 \end{tikzpicture}
