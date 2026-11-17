@@ -3,52 +3,55 @@
   box/.style={draw=muted!50, fill=muted!4, rounded corners=2pt,
     align=center, inner xsep=6pt, inner ysep=6pt, font=\sffamily\small},
   stage/.style={box, draw=ink!65, fill=ink!5},
-  flow/.style={->, >=stealth, draw=muted, line width=0.8pt}
+  flow/.style={->, >=stealth, draw=muted, line width=0.8pt},
+  action/.style={font=\sffamily\footnotesize, text=ink, align=left, inner sep=2pt}
 ]
-\node[box, text width=5.8cm] (source) at (-3.65,0)
-  {\textbf{Harvard Dataverse}\\Annual flight records (CSV)};
-\node[box, text width=5.8cm] (hdfs) at (3.65,0)
-  {\textbf{HDFS input}\\Decompressed annual files};
-\draw[flow] (source) -- (hdfs);
+\node[box, text width=3.2cm] (source) at (-5.8,0) {\textbf{Harvard Dataverse}};
+\node[box, text width=2.8cm] (archive) at (0,0) {\textbf{Local archives}\\CSV.bz2};
+\node[box, text width=2.8cm] (hdfs) at (5.65,0) {\textbf{HDFS input}\\Annual CSV files};
+\draw[flow] (source) -- node[action,above,align=center]{Download\\via API} (archive);
+\draw[flow] (archive) -- node[action,above,align=center]{Decompress\\and upload} (hdfs);
 
-\node[stage, text width=5.8cm] (first) at (-3.65,-2.05)
+\node[stage, text width=5.8cm] (first) at (-3.65,-2.7)
   {\textbf{Map · first input split}\\Validate flights and tally by month};
-\node[stage, text width=5.8cm] (last) at (3.65,-2.05)
+\node[stage, text width=5.8cm] (last) at (3.65,-2.7)
   {\textbf{Map · last input split}\\Validate flights and tally by month};
-\node[font=\Large, text=muted] at (0,-2.05) {\ldots};
-\draw[flow] (hdfs.south) -- ++(0,-0.45) -| (first.north);
-\draw[flow] (hdfs.south) -- (last.north);
+\node[font=\Large, text=muted] at (0,-2.7) {\ldots};
+\coordinate (fork) at (5.65,-1.52);
+\draw[draw=muted,line width=0.8pt] (hdfs.south) -- (fork);
+\draw[flow] (fork) -- node[action,above]{Hadoop Streaming · pipe CSV rows to mappers}
+  (first.north |- fork) -- (first.north);
+\draw[flow] (fork) -| (last.north);
 
-\node[stage, text width=9.3cm] (shuffle) at (0,-4.15)
-  {\textbf{Shuffle · group by year and month}\\
-   Bring together partial totals with the same \texttt{YYYY-MM} key};
-\draw[flow] (first.south) -- (first.south |- shuffle.north);
+\node[stage, text width=9.3cm] (shuffle) at (0,-5)
+  {\textbf{Shuffle and sort}\\Group partial totals by \texttt{YYYY-MM}};
+\draw[flow] (first.south) -- node[action,right]{Emit keyed totals} (first.south |- shuffle.north);
 \draw[flow] (last.south) -- (last.south |- shuffle.north);
 
-\node[stage, text width=9.3cm] (reduce) at (0,-6.35)
+\node[stage, text width=9.3cm] (reduce) at (0,-7.55)
   {\textbf{Reduce · combine totals for each month}\\
    Calculate mean arrival delay, the share of late arrivals\\
    and the share of cancelled flights};
-\draw[flow] (shuffle) -- (reduce);
+\draw[flow] (shuffle) -- node[action,right]{Hadoop Streaming · pipe sorted records to reducer} (reduce);
 
-\node[box, text width=6.2cm] (csv) at (0,-8.35)
-  {\textbf{Monthly CSV}\quad One row per month};
-\draw[flow] (reduce) -- (csv);
+\node[box, text width=5.4cm] (csv) at (-3.65,-10)
+  {\textbf{Monthly CSV}\\One row per month};
+\node[box, text width=5.2cm] (bts) at (3.65,-10)
+  {\textbf{BTS field dictionary}\\HTML table};
+\draw[flow] (reduce.south) -- ++(0,-0.54)
+  -| node[action,pos=0.25,above]{Export HDFS output} (csv.north);
 
-\node[box, text width=3.75cm] (charts) at (-4.9,-10.15)
-  {\textbf{Report charts}};
-\node[box, text width=4cm] (publish) at (0.6,-10.15)
+\node[box, text width=4cm] (charts) at (-3.65,-12.65) {\textbf{Report charts}};
+\node[box, text width=5.2cm] (publish) at (3.65,-12.65)
   {\textbf{Optional publication}\\Store results and definitions};
-\node[box, text width=3.25cm] (bts) at (5.5,-10.15)
-  {\textbf{BTS dictionary}\\Field definitions};
-\draw[flow] (csv.south) -- ++(0,-0.36) -| (charts.north);
-\draw[flow] (csv.south) -- ++(0,-0.36) -| (publish.north);
-\draw[flow] (bts) -- (publish);
+\draw[flow] (csv.south) -- node[action,left]{Plot metrics} (charts.north);
+\draw[flow] (csv.south east) -- node[action,above,sloped]{Load CSV} (publish.north west);
+\draw[flow] (bts.south) -- node[action,right]{Web scraping\\Extract definitions} (publish.north);
 
-\node[box, text width=3.8cm] (local) at (-2.15,-12)
-  {\textbf{Local MongoDB}};
-\node[box, text width=3.8cm] (atlas) at (3.35,-12)
-  {\textbf{MongoDB Atlas}};
-\draw[flow] (publish.south) -- ++(0,-0.33) -| (local.north);
-\draw[flow] (publish.south) -- ++(0,-0.33) -| (atlas.north);
+\node[box, text width=3.8cm] (local) at (-0.9,-14.9) {\textbf{Local MongoDB}};
+\node[box, text width=3.8cm] (atlas) at (5.2,-14.9) {\textbf{MongoDB Atlas}};
+\coordinate (targets) at (3.65,-13.95);
+\draw[draw=muted,line width=0.8pt] (publish.south) -- node[action,right]{Upsert by ID} (targets);
+\draw[flow] (targets) -| (local.north);
+\draw[flow] (targets) -| (atlas.north);
 \end{tikzpicture}
