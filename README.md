@@ -2,7 +2,7 @@
 
 Monthly delays and cancellations for 57.5 million US flights, processed with HDFS and Hadoop Streaming. Big Data project 1, Cracow University of Technology · GL02 · Aleksander Homa and Bartosz Irzyk.
 
-[Consultation slides](docs/konsultacje.pptx) · [Report (PDF)](docs/sprawozdanie.pdf) · [Monthly results (CSV)](results/monthly_1995_2004.csv) · [Charts](results/) · [Dataset](https://doi.org/10.7910/DVN/HG7NV7)
+[Consultation slides (PPTX)](docs/konsultacje.pptx) · [Slides (PDF)](docs/konsultacje.pdf) · [Report (PDF)](docs/sprawozdanie.pdf) · [Monthly results (CSV)](results/monthly_1995_2004.csv) · [Charts](results/) · [Dataset](https://doi.org/10.7910/DVN/HG7NV7)
 
 ## Run the analysis
 
